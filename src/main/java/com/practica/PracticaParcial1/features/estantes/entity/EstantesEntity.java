@@ -7,26 +7,19 @@ import lombok.*;
 
 @Entity
 @Table(name = "estantes")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class EstantesEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
-    @NotBlank
-    @Column(name = "codigo_almacen", nullable = false, length = 50)
+    @Column(name = "codigo_almacen", nullable = false)
     private String codigoAlmacen;
 
-    @NotNull
     @Column(name = "capacidad_max_kg", nullable = false)
     private Double capacidadMaxima;
 
-    @NotNull
     @Column(name = "riesgo_limite", nullable = false)
-    private Long riesgoLimite;
+    private Integer riesgoLimite;
 }

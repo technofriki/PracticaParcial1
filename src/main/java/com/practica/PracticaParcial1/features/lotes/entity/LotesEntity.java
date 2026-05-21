@@ -23,29 +23,23 @@ public class LotesEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
     @Column(name = "nro_lote",nullable = false, length = 50)
     private String numeroLote;
 
-    @NotNull
     @Column(name = "fecha_recepcion", nullable = false)
     private LocalDate fechaRecepcion;
 
-    @NotNull
     @Column(name = "fecha_vencimiento", nullable = false)
     private LocalDate fechaVencimiento;
 
-    @NotNull
     @Column(name = "cantidad_kg", nullable = false)
     private Double cantidad;
 
-    @Valid
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_reactivo")
     private ReactivosEntity reactivos;
 
-    @Valid
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_estante")
     private EstantesEntity estantes;
 }

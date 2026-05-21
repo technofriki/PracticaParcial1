@@ -1,84 +1,76 @@
 package com.practica.PracticaParcial1.features.reactivos.service;
 
-import com.practica.PracticaParcial1.features.reactivos.dto.ReactivosRequest;
+import com.practica.PracticaParcial1.features.lotes.service.LotesService;
+import com.practica.PracticaParcial1.features.reactivos.dto.ReactivosCreateDTO;
 import com.practica.PracticaParcial1.features.reactivos.dto.ReactivosResponse;
+import com.practica.PracticaParcial1.features.reactivos.dto.ReactivosUpdateDTO;
 import com.practica.PracticaParcial1.features.reactivos.entity.ReactivosEntity;
+import com.practica.PracticaParcial1.features.reactivos.exception.ReactivoConLotesActivosException;
+import com.practica.PracticaParcial1.features.reactivos.exception.ReactivoNotFoundException;
 import com.practica.PracticaParcial1.features.reactivos.mapper.ReactivosMapper;
 import com.practica.PracticaParcial1.features.reactivos.repository.ReactivosRepository;
+import jakarta.transaction.Transactional;
+
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-public class ReactivosService implements ReactivosServiceInterface{
+public class ReactivosService {
 
     private final ReactivosRepository reactivosRepository;
     private final ReactivosMapper reactivosMapper;
+    private final LotesService lotesService;
 
-    public ReactivosService(ReactivosRepository reactivosRepository, ReactivosMapper reactivosMapper) {
+    public ReactivosService(ReactivosRepository reactivosRepository, ReactivosMapper reactivosMapper, @Lazy LotesService lotesService) {
         this.reactivosRepository = reactivosRepository;
         this.reactivosMapper = reactivosMapper;
+        this.lotesService = lotesService;
     }
 
-    @Override
-    public List<ReactivosResponse> findAll() {
-        return reactivosMapper.toResponseList(reactivosRepository.findAll());
+    @Transactional
+    public ReactivosResponse crear (ReactivosCreateDTO dto) {
+        ReactivosEntity entity = reactivosMapper.toEntity(dto);
+        entity.setActivo(true);
+        return reactivosMapper.toResponse(reactivosRepository.save(entity));
     }
 
-    @Override
-    public ReactivosResponse findById(Long id) {
-        ReactivosEntity entity = reactivosRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("reactivo no encontrado"));
-        return reactivosMapper.toResponse(entity);
+    @Transactional
+    public ReactivosResponse actualizar (Integer id, ReactivosUpdateDTO dto) {
+        ReactivosEntity entity = getReactivosById(id);
+        entity.setNombre(dto.nombre());
+        entity.setNivelPeligro(dto.nivelPeligro());
+        entity.setEsPercusorQuimico(dto.esPercusorQuimico());
+        entity.setActivo(dto.activo());
+        return reactivosMapper.toResponse(reactivosRepository.save(entity));
     }
 
-    @Override
-    public ReactivosResponse create (ReactivosRequest request){
-        if (reactivosRepository.existsByNombre(request.getNombre())){
-            throw new RuntimeException("Reactivo ya existe");
+    @Transactional
+    public void eliminar (Integer id) {
+        ReactivosEntity entity = getReactivosById(id);
+        if (lotesService.tieneLotesActivos(id))
+        {
+            throw new ReactivoConLotesActivosException("El reactivo con ID " + id + "no puede eliminarse porque posee lotes activos. ");
         }
-
-        ReactivosEntity created = reactivosMapper.toEntity(request);
-        ReactivosEntity saved = reactivosRepository.save(created);
-        return reactivosMapper.toResponse(saved);
+        entity.setActivo(false);
+        reactivosRepository.save(entity);/// preguntar que pasa aca
     }
 
-    @Override
-    public ReactivosResponse update (Long id, ReactivosRequest request){
-        ReactivosEntity existing = reactivosRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("reactivo no encontrado"));
-
-
-       reactivosMapper.update(existing, request);
-        ReactivosEntity saved = reactivosRepository.save(existing);
-
-
-        return reactivosMapper.toResponse(existing);
-    }
-
-    @Override
-    public void delete(Long id) {
-        if(!reactivosRepository.existsById(id)){
-            throw new RuntimeException("Reactivo no encontrado");
-        }
-        reactivosRepository.deleteById(id);
-    }
-
-    @Override
-    public List<ReactivosResponse> getReactivo(String nombre, Long nivelPeligro, Boolean esPercusorQuimico){
-        if (nombre == null || nivelPeligro == null || esPercusorQuimico == null){
-            throw new RuntimeException("Falta un campo papu");
-        }
+    @Transactional
+    public List<ReactivosResponse> filtrarReactivos(String nombre, Integer nivelPeligro, Boolean esPercusorQuimico) {
 
         return reactivosRepository.findAll().stream()
-                .filter(n-> n.getNombre().equalsIgnoreCase(nombre))
-                .filter(d->d.getNivelPeligro(nivelPeligro))
-                .filter(e-> e.getEsPercusorQuimico())
-                .map(ReactivosMapper::toResponse)
+                .filter(r-> nombre == null || nombre.isBlank() || r.getNombre().toLowerCase().contains(nombre.toLowerCase()))
+                .filter(r-> nivelPeligro == null || r.getNivelPeligro().equals(nivelPeligro))
+                .filter(r-> esPercusorQuimico == null || r.getEsPercusorQuimico().equals(esPercusorQuimico))
+                .map(reactivosMapper::toResponse)
                 .toList();
 
     }
 
-++
-
+    public ReactivosEntity getReactivosById(Integer id) {
+        return reactivosRepository.findById(id)
+                .orElseThrow(()-> new ReactivoNotFoundException("Reactivo no encontrado con ID: "+id));
+    }
 }

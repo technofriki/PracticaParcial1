@@ -8,31 +8,23 @@ import lombok.*;
 
 @Entity
 @Table(name = "reactivos")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ReactivosEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
-    @NotBlank
-    @Column(name = "nombre", nullable = false, length = 50, unique = true)
+    @Column(nullable = false)
     private String nombre;
 
-    @NotNull
     @Positive
-    @Column(name = "nivel_peligro", nullable = false, length = 50)
-    private Long nivelPeligro;
+    @Column(name = "nivel_peligro", nullable = false)
+    private Integer nivelPeligro;
 
-    @NotNull
     @Column(name = "es_percusor_quimico", nullable = false)
     private Boolean esPercusorQuimico;
 
-    @NotNull
-    @Column(name = "activo", nullable = false)
+    @Column(nullable = false)
     private Boolean activo;
 }
