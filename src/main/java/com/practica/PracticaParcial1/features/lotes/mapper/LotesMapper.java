@@ -8,8 +8,8 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface LotesMapper {
-    @Mapping(source = "reactivo.id", target = "idReactivo")
-    @Mapping(source = "reactivo.id", target = "idReactivo")
+    @Mapping(source = "reactivos.id", target = "idReactivo")
+    @Mapping(source = "estantes.id", target = "idEstante")
     LotesResponse toResponse(LotesEntity entity);
     ///porque no necesito un mapper de request a entity?
 
